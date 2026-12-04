@@ -1,0 +1,27 @@
+name: Validate display scripts
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  mocked-lifecycle:
+    runs-on: macos-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check Bash and Perl syntax
+        run: |
+          for script in scripts/*.sh; do /bin/bash -n "$script" || exit; done
+          perl -c scripts/runtime.pl
+          perl -c scripts/network.pl
+      - name: ShellCheck
+        run: |
+          command -v shellcheck >/dev/null || brew install shellcheck
+          shellcheck scripts/*.sh
+      - name: Mocked device and network lifecycle
+        run: python3 tests/test_lifecycle.py
