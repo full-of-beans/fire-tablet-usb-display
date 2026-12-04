@@ -162,8 +162,9 @@ clear_subnet() {
 # The two names must come from this launch, be new, and be reciprocal peers.
 read_pair() {
   local output old
+  local pattern='^(feth[0-9]+) (feth[0-9]+)$'
   output=$(sed -nE 's/^.*virtual interface pair ready: system side (feth[0-9]+) <-> driver side (feth[0-9]+) \(MTU [0-9]+\).*$/\1 \2/p' "$bridge_log" | sort -u) || return 1
-  [[ $output =~ ^(feth[0-9]+)\ (feth[0-9]+)$ ]] || return 1
+  [[ $output =~ $pattern ]] || return 1
   iface=${BASH_REMATCH[1]} peer=${BASH_REMATCH[2]}
   [[ $iface != "$peer" ]] || return 1
   old=$(cat "$session/before") || return 1
